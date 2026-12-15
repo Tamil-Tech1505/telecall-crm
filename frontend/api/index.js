@@ -128,8 +128,12 @@ module.exports = async (req, res) => {
 
   const rawUrl = req.url || '/';
   const [pathname, searchStr = ''] = rawUrl.split('?');
-  const path = pathname.replace(/^\/api/, '') || '/';
   const q = new URLSearchParams(searchStr);
+  const rewrittenPath = q.get('__path');
+  q.delete('__path');
+  const path = rewrittenPath
+    ? `/${rewrittenPath.replace(/^\/+/, '')}`
+    : pathname.replace(/^\/api/, '') || '/';
   const method = req.method.toUpperCase();
 
   let body = req.body || {};
